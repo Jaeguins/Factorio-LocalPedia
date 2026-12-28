@@ -1,4 +1,5 @@
 function installDrive(setup=false){
+ installExport()
  $('movePack').insertAdjacentHTML('afterend','<button id="driveBtn">Drive</button>')
  document.body.insertAdjacentHTML('beforeend',`<dialog id="driveBox">
  <div class="flex"><h2>Google Drive</h2><button id="driveClose" style="margin-left:auto">닫기</button></div>
@@ -178,4 +179,31 @@ function firstLaunch(){
   $('firstMsg').textContent='데이터팩 확인 중…'
   try{await installFirstPack(file)}catch(err){$('firstMsg').textContent=err.message}
  }
+}
+function installExport(){
+ $('movePack').insertAdjacentHTML('afterend','<button id="extractPC">설치본에서 팩 만들기</button>')
+ document.body.insertAdjacentHTML('beforeend',`<dialog id="exportDialog"><div class="flex"><h2>설치본에서 팩 만들기</h2><button id="endExport" style="margin-left:auto">닫기</button></div>
+ <p>Windows에 설치된 Factorio와 현재 모드 설정을 임시 폴더에서 실행합니다. 게임을 먼저 닫고 신뢰하는 모드만 사용하세요.</p>
+ <small>모드 전체를 복사할 여유 공간이 필요합니다. 작업 중에는 서버 창을 유지하세요. 완성된 팩은 로컬 data 폴더에 저장됩니다.</small>
+ <p id="extractState" role="status"></p><div class="flex wrap"><button class="gold" id="beginExport">추출 시작</button><a style="color:white" href="/export/file" id="getExport" hidden>파일 저장</a><button id="useExport" hidden>새 팩 열기</button></div></dialog>`)
+ const box=$('exportDialog'),start=$('beginExport'),msg=$('extractState')
+ let timer
+ async function refresh(begin=false){
+  clearTimeout(timer)
+  start.disabled=true
+  try{
+   const res=await fetch(begin?'/export':'/export/status',begin?{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}:{})
+   const v=await res.json()
+   if(!res.ok)throw Error(v.error||'추출을 시작할 수 없습니다.')
+   $('getExport').hidden=v.phase!=='done'
+   $('useExport').hidden=v.phase!=='done'||!v.initial
+   msg.textContent=v.phase==='done'?'검증 완료 · '+v.name+(v.initial?'':' · 기존 구역과 팩을 유지했습니다. 다운로드한 팩은 PWA에서 열 수 있습니다.'):v.message||''
+   start.disabled=v.phase==='running'
+   if(start.disabled&&box.open)timer=setTimeout(()=>refresh(),1500)
+  }catch(e){msg.textContent=e.message;start.disabled=false}
+ }
+ $('useExport').onclick=()=>location.reload()
+ $('endExport').onclick=()=>box.close()
+ $('extractPC').onclick=()=>{box.showModal();refresh()}
+ start.onclick=()=>refresh(true)
 }

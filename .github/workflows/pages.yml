@@ -21,10 +21,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify catalog, solver, and static app boundary
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
         run: |
           python3 -m unittest -v
           node check_matrix.cjs
           node --check web/app.js
+          node --check web/cloud.js
+          node --check web/pack-worker.js
           python3 pwa.py --build
           node --check build/pwa/sw.js
       - uses: actions/upload-pages-artifact@v4

@@ -20,6 +20,7 @@ python pwa.py --build
 npm install --prefix build/browser-tests --no-audit --no-fund playwright-core@1.66.1
 node build/browser-tests/node_modules/playwright-core/cli.js install webkit
 node check_pwa.cjs
+node check_cloud.cjs
 ```
 
 예제 팩으로 생산 계산과 오프라인 재시작을 검증한다. data/installed.fpack이 있다면 추가로 철 판 레시피가 있는 실제 프로필을 검사한다. PC 전용 check_live.py, check_viewer.py 및 check_portable.py는 개발용 데이터팩과 플랫폼별 환경이 필요하다. [PC 가이드](DESKTOP.md)를 참고한다.

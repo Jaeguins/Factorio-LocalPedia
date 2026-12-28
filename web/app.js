@@ -134,6 +134,7 @@ async function preparePack(meta,data,blob,name){
    !Object.keys(data.item).length||meta.counts.recipe!==Object.keys(data.recipe).length)throw Error('카탈로그를 확인하세요.')
  await writeQueue
  const id=meta.dump_sha256
+ if(activePack!==id&&meta.raw_only&&await read('info',id)&&!confirm('이 덤프의 팩이 이미 있습니다. 기존 팩의 아이콘과 번역을 잃을 수 있습니다. 경량 팩으로 교체할까요?'))throw Error('기존 팩을 유지합니다.')
  const saved=await read('plans',id)
  const info={id,name,bytes:blob.size,recipes:meta.counts.recipe,version:meta.profile?.game_version}
  if(activePack===id){
@@ -178,13 +179,16 @@ async function sharePlan(){
 async function library(){
  $('deviceMessage').textContent=''
  const list=await read('info')
- $('packs').innerHTML=list.map((p,i)=>'<section><strong>'+esc(p.name)+'</strong><small>'+esc(p.version||'')+' · 제작법 '+p.recipes.toLocaleString()+'개 · '+(p.bytes/1048576).toFixed(1)+' MiB</small><div class="flex wrap"><button data-open="'+i+'">'+(project?.dump===p.id?'현재 팩':'열기')+'</button><button data-erase="'+i+'">팩 제거</button></div></section>').join('')
+ $('packs').innerHTML=list.map((p,i)=>'<section><strong>'+esc(p.name)+'</strong><small>'+esc(p.version||'')+' · 제작법 '+p.recipes.toLocaleString()+'개 · '+(p.bytes/1048576).toFixed(1)+' MiB</small><div class="flex wrap"><button data-open="'+i+'">'+(project?.dump===p.id?'현재 팩':'열기')+'</button><button data-download="'+i+'">파일 저장</button><button data-erase="'+i+'">팩 제거</button></div></section>').join('')
  $('packs').onclick=async e=>{
   const el=e.target.dataset
   if(loading)return
   if(el.open!=null){
    const p=list[el.open]
    await openDevice(await storedFile(p.id),p.name,p.id)
+  }else if(el.download!=null){
+   const p=list[el.download]
+   downloadBlob(await storedFile(p.id),p.name.endsWith('.fpack')?p.name:'LocalPedia-'+p.id.slice(0,12)+'.fpack')
   }else if(el.erase!=null){
    const p=list[el.erase]
    if(!confirm(p.name+' 팩을 이 기기에서 제거할까요? 생산구역은 같은 팩을 다시 열면 복원됩니다.'))return
@@ -221,13 +225,15 @@ async function startPWA(){
  <div id="welcome"><div class="tag">FACTORIO  /  LOCALPEDIA</div><h1>내 모드팩으로<br>생산 계획 세우기</h1>
  <p>제작법을 검색하고 필요한 원료와 설비 수를 계산하세요. 파일은 이 기기에 저장됩니다.</p>
  <div class="flex wrap"><button class="gold" id="pick">데이터팩 열기</button><button id="examplePack">예제로 시작</button></div>
- <p><small>PC에서 만든 .fpack을 선택하세요. Drive 파일은 기기에 내려받은 뒤 열 수 있습니다.</small></p></div>
+ <p><small>기존 .fpack을 열거나 게임 덤프에서 직접 만들 수 있습니다.</small></p></div>
  <dialog id="library"><div class="flex"><h2>내 기기</h2><button style="margin-left:auto" id="closeLib">닫기</button></div>
  <p id="offlineText" role="status">오프라인 준비 중</p><p id="deviceMessage" role="alert"></p>
  <div class="flex wrap"><button id="pickMore" class="gold">팩 가져오기</button><button id="install" hidden>앱 설치</button></div>
  <div id="packs"></div><p>Android는 Chrome 메뉴의 앱 설치, iPhone은 Safari 공유 메뉴의 홈 화면에 추가를 사용하세요. 설치한 앱에서 팩을 열어 주세요.</p>
  <small>브라우저 데이터 삭제 시 작업이 사라질 수 있습니다. 중요한 구역은 JSON으로 백업하세요.</small>
  <p><a href="LICENSE.txt">MIT</a> · <a href="NOTICE.txt">출처 및 라이선스</a></p></dialog>`)
+ installCloud()
+ installBuilder()
  $('mobileSearch').onclick=()=>{mobilePage('search');$('query').focus()}
  $('device').onclick=library
  $('closeLib').onclick=()=>$('library').close()
@@ -254,4 +260,49 @@ async function startPWA(){
    if(info)await openDevice(await storedFile(id),info.name,id)
   }
  }catch(e){$('welcome').textContent='기기 저장소를 열 수 없습니다. '+e.message}
+}
+function installBuilder(){
+ $('pickMore').insertAdjacentHTML('afterend','<button id="makePack">팩 만들기</button>')
+ $('pick').insertAdjacentHTML('afterend','<button id="firstMake">팩 만들기</button>')
+ document.body.insertAdjacentHTML('beforeend',`<dialog id="builder">
+ <div class="flex"><h2>데이터팩 만들기</h2><button id="closeBuilder" style="margin-left:auto">닫기</button></div>
+ <p>게임에서 만든 <b>data-raw-dump.json</b>을 선택하세요. 브라우저가 이 기기에서만 제작법과 설비 정보를 추출합니다.</p>
+ <button class="gold" id="chooseDump">덤프 JSON 선택</button><input type="file" id="dumpFile" hidden>
+ <p id="buildProgress" role="status"></p><div class="flex wrap" id="buildActions"></div>
+ <section><h2>아이콘과 번역이 필요하다면</h2>
+ <p>덤프만 변환한 경량 팩에는 원본 게임 아이콘과 번역이 없습니다. Windows에서 PC 연동 앱을 실행한 다음 ‘설치본에서 팩 만들기’를 사용하세요.</p>
+ <a href="https://github.com/Jaeguins/Factorio-LocalPedia/blob/main/DESKTOP.md" target="_blank" rel="noopener">PC 사용 안내 ↗</a></section>
+ <details><summary>덤프 파일은 어디에 있나요?</summary>
+ <p>Windows에서 원하는 모드를 활성화하고 게임을 닫은 뒤 Factorio 설치 폴더에서 PowerShell을 열어 다음 명령을 실행하세요.</p>
+ <pre>.\\bin\\x64\\factorio.exe --dump-data</pre>
+ <p>Steam 기본 설정에서는 %APPDATA%\\Factorio\\script-output 폴더에 생성됩니다. 큰 덤프는 PC에서 변환하는 것을 권장합니다.</p></details></dialog>`)
+ const dialog=$('builder'),status=$('buildProgress'),actions=$('buildActions')
+ let worker
+ $('firstMake').onclick=$('makePack').onclick=()=>{$('library').close();dialog.showModal()}
+ $('chooseDump').onclick=()=>$('dumpFile').click()
+ function end(){
+  worker?.terminate();worker=null
+  $('chooseDump').disabled=false
+ }
+ dialog.onclose=()=>{end();status.textContent='';actions.replaceChildren()}
+ $('closeBuilder').onclick=()=>dialog.close()
+ $('dumpFile').onchange=e=>{
+  const file=e.target.files[0];e.target.value=''
+  if(!file)return
+  end();actions.replaceChildren();status.textContent='파일을 확인하는 중…'
+  worker=new Worker('./pack-worker.js')
+  $('chooseDump').disabled=true
+  worker.onerror=()=>{end();status.textContent='변환에 실패했습니다. 브라우저와 기기 메모리를 확인하세요.'}
+  worker.onmessage=({data})=>{
+   if(data.progress){status.textContent=data.progress;return}
+   end()
+   if(data.error){status.textContent=data.error;return}
+   const {blob,name,count}=data
+   status.textContent='완료 · 제작법 '+count.toLocaleString()+'개 · '+(blob.size/1048576).toFixed(2)+' MiB'
+   actions.innerHTML='<button id="openBuilt">이 팩 열기</button><button id="downloadBuilt">.fpack 저장</button>'
+   $('downloadBuilt').onclick=()=>downloadBlob(blob,name)
+   $('openBuilt').onclick=()=>{dialog.close();openDevice(blob,name)}
+  }
+  worker.postMessage(file)
+ }
 }

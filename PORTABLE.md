@@ -1,6 +1,6 @@
 # Factorio Planets · Windows x64
 
-ZIP 전체를 쓰기 가능한 폴더에 풀고 FactorioPlanets.exe를 실행한다. 기본 브라우저에서 http://127.0.0.1:8766/ 이 열린다. 종료하려면 콘솔 창에서 Ctrl+C를 누른다. Python, Node.js, 게임 설치는 필요 없다. EXE와 _internal, data를 함께 보관한다. 새 ZIP에는 개인 팩을 넣지 않는다. 첫 실행 시 파일 선택 또는 Drive에서 본인 데이터팩을 가져온다. 기존 실행 폴더에 덮어쓰지 말고 새 폴더에서 실행한다.
+ZIP 전체를 쓰기 가능한 폴더에 풀고 FactorioPlanets.exe를 실행한다. 기본 브라우저에서 http://127.0.0.1:8766/ 이 열린다. 종료하려면 콘솔 창에서 Ctrl+C를 누른다. Python, Node.js, 게임 설치는 필요 없다. EXE와 _internal, data를 함께 보관한다. 새 ZIP에는 개인 팩을 넣지 않는다. 첫 실행 시 설치본에서 팩 만들기로 직접 추출하거나 파일 선택 또는 Drive에서 본인 데이터팩을 가져온다. 기존 실행 폴더에 덮어쓰지 말고 새 폴더에서 실행한다.
 
 ## 팩 이전
 

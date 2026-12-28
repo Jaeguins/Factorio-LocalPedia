@@ -17,6 +17,8 @@ header{gap:8px}
 header .brand{font-size:17px}
 #pwaOffline{font-size:12px}
 body.loaded #pwaOffline{display:none}
+#cloudDialog a,#builder a{color:#eee}dialog{overflow-wrap:anywhere}dialog select,dialog input{max-width:100%}
+@media(max-width:450px){header{gap:6px}header .brand{font-size:12px}#cloudBtn{margin-left:auto}#device{margin-left:0}header button{padding:7px 9px}}
 #tabs button{white-space:nowrap}
 #status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main,.layout,aside{min-width:0}

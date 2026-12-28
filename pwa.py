@@ -1,5 +1,8 @@
 """Build an allowlisted static app and serve only those assets on loopback."""
 import argparse
+import os
+import re
+from catalog_fields import FIELDS
 import hashlib
 import io
 import json
@@ -31,8 +34,14 @@ def sample():
 
 
 def assets():
+    client=os.getenv('GOOGLE_WEB_CLIENT_ID','').strip()
+    if client and not re.fullmatch(r'[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com',client):
+        raise ValueError('Invalid Google web client ID')
     page=bundle(pwa=True).decode().replace('const pwaMode=false','const pwaMode=true')
-    page=page.replace("img-src blob:", "img-src blob: 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'")
+    page=page.replace('__WEB_CLIENT_ID__',client)
+    page=page.replace("script-src 'unsafe-inline'", "script-src 'unsafe-inline' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/")
+    page=page.replace("style-src 'unsafe-inline'", "style-src 'unsafe-inline' https://accounts.google.com/gsi/style")
+    page=page.replace("img-src blob:", "img-src blob: 'self'; manifest-src 'self'; connect-src 'self' https://accounts.google.com/gsi/ https://www.googleapis.com; worker-src 'self'")
     page=page.replace('<title>Factorio Planets · 백과사전</title>', '''<title>Factorio LocalPedia</title>
 <meta name="theme-color" content="#171717">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,6 +54,7 @@ def assets():
     files={'index.html':page.encode(),'demo.fpack':sample()}
     for f in ('app.webmanifest','icon-180.png','icon-192.png','icon-512.png'):
         files[f]=(WEB/f).read_bytes()
+    files['pack-worker.js']=(WEB/'pack-worker.js').read_text(encoding='utf8').replace('__CATALOG_FIELDS__',' '.join(sorted(FIELDS))).encode()
     files['LICENSE.txt']=(root/'LICENSE').read_bytes()
     files['NOTICE.txt']=(root/'THIRD_PARTY.md').read_bytes()
     worker=(WEB/'sw.js').read_text(encoding='utf8').replace('__FILES__',json.dumps(list(files)))
@@ -60,7 +70,7 @@ def server(port=8770):
             name=self.path.split('?',1)[0][1:] or 'index.html'
             if self.headers.get('Host') not in (f'localhost:{self.server.server_port}',f'127.0.0.1:{self.server.server_port}') or name not in files:
                 return self.send_error(404)
-            mime={'app.webmanifest':'application/manifest+json','sw.js':'text/javascript'}.get(name)
+            mime={'app.webmanifest':'application/manifest+json','sw.js':'text/javascript','pack-worker.js':'text/javascript'}.get(name)
             self.send_response(200)
             self.send_header('Content-Type',mime or mimetypes.guess_type(name)[0] or 'application/octet-stream')
             self.send_header('Cache-Control','no-cache')

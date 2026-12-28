@@ -7,6 +7,7 @@ import threading
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, urlsplit
 from drive import Drive, LIMIT
+from pc_export import ExportJob
 import json
 import shutil
 import zipfile
@@ -68,6 +69,21 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,{})
         if self.path=='/':
             return self.reply(200,self.server.page,'text/html; charset=utf-8')
+        if self.path=='/export/status':
+            return self.reply(200,self.server.exporter.state)
+        if self.path=='/export/file':
+            job=self.server.exporter
+            if job.state['phase']!='done':
+                return self.reply(404,{})
+            with job.path.open('rb') as f:
+                self.send_response(200)
+                self.send_header('Content-Type','application/octet-stream')
+                self.send_header('Cache-Control','no-store')
+                self.send_header('Cross-Origin-Resource-Policy','same-origin')
+                self.send_header('Content-Disposition','attachment; filename="'+job.path.name+'"')
+                self.end_headers()
+                shutil.copyfileobj(f,self.wfile)
+            return
         if self.server.store is None:
             return self.reply(204,b'')
         if self.path=='/packs':
@@ -119,7 +135,7 @@ class Handler(BaseHTTPRequestHandler):
             path.unlink(missing_ok=True)
 
     def do_POST(self):
-        if not (self.allowed() and self.path in ('/state','/migration','/drive','/install') and
+        if not (self.allowed() and self.path in ('/state','/migration','/drive','/install','/export') and
                 self.headers.get('Origin')=='http://'+self.server.host and
                 self.headers.get('Content-Type')==('application/octet-stream' if self.path=='/install' else 'application/json')):
             return self.reply(403,{})
@@ -127,6 +143,10 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=='/install':
                 with self.server.install_lock:
                     return self.install_pack()
+            if self.path=='/export':
+                if self.headers.get('Content-Length')!='2' or self.rfile.read(2)!=b'{}':
+                    return self.reply(400,{})
+                return self.reply(200,self.server.exporter.start())
             if self.server.store is None and self.path!='/drive':
                 return self.reply(409,dict(error='데이터팩이 필요합니다.'))
             size=int(self.headers.get('Content-Length','0'))
@@ -164,6 +184,7 @@ def server(pack,path,port=8765,handler=Handler):
     http.install_lock=threading.Lock()
     http.store=store
     http.pack=pack
+    http.exporter=ExportJob(http)
     http.sources=lambda:{f.name:f for f in sorted(pack.parent.glob('*.fpack'))
                          if f.is_file() and not f.is_symlink() and f.resolve()!=pack.resolve()}
     http.page=bundle().replace(b"img-src blob:",b"img-src blob:; connect-src 'self'").replace(
@@ -189,4 +210,3 @@ def main():
 
 if __name__=='__main__':
     main()
-

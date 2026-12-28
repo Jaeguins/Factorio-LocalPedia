@@ -4,6 +4,7 @@ from contextlib import ExitStack
 from pathlib import Path, PurePosixPath
 from functools import lru_cache
 from PIL import Image
+from catalog_fields import FIELDS
 
 def encode(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode()
@@ -82,14 +83,6 @@ def render(src, layers):
     buf = io.BytesIO()
     out.save(buf,'PNG',compress_level=2)
     return buf.getvalue()
-
-FIELDS = set("""type name localised_name subgroup order stack_size spoil_ticks spoil_result
-ingredients results main_product categories category energy_required enabled hidden
-hidden_in_factoriopedia hide_from_player_crafting surface_conditions allow_productivity
-maximum_productivity allowed_module_categories allowed_effects crafting_categories
-crafting_speed module_slots distribution_effectivity effect quality_indicator_scale
-default_temperature max_temperature fuel_value fuel_category place_result
-prerequisites unit research_trigger surface_properties solar_power_in_space""".split())
 
 def build(a):
     with ExitStack() as stack:
@@ -177,6 +170,3 @@ if __name__=='__main__':
         a.tmp.replace(a.out)
     finally:
         a.tmp.unlink(missing_ok=True)
-
-
-

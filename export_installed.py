@@ -11,22 +11,22 @@ from build_pack import build
 from verify_pack import verify
 
 
-def export(args):
+def export(args,progress=print):
     game = args.game.resolve()
     mods = args.mods.resolve()
     out = args.out.resolve()
     if out.exists():
         raise FileExistsError(f'새 출력 파일명을 지정하세요: {out}')
     out.parent.mkdir(parents=True,exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=Path(__file__).parent/'data') as folder:
+    with tempfile.TemporaryDirectory(dir=out.parent) as folder:
         work = Path(folder).resolve()
         snapshot = work/'mods'
-        print('Copying profile...',flush=True)
+        progress('설정과 모드를 임시 폴더에 복사 중…')
         shutil.copytree(mods,snapshot)
         config = work/'config.ini'
         config.write_text(f'[path]\nread-data={(game/"data").as_posix()}\nwrite-data={work.as_posix()}\n',encoding='utf8')
         cmd = [game/'bin/x64/factorio.exe','--config',config,'--mod-directory',snapshot,'--dump-data']
-        print('Dumping...',flush=True)
+        progress('Factorio에서 데이터 추출 중…')
         log = work/'run.log'
         with log.open('wb') as f:
             proc = subprocess.run(cmd,cwd=work,stdout=f,stderr=subprocess.STDOUT,timeout=600,
@@ -42,7 +42,9 @@ def export(args):
                             if settings.exists() else None)
         args.mods,args.base,args.extracted = snapshot,game/'data',work/'unused'
         args.dump,args.tmp,args.out = dump,work/'fresh.fpack',work/'fresh.fpack'
+        progress('아이콘과 번역을 팩에 저장 중…')
         build(args)
+        progress('제작법과 이미지 검증 중…')
         verify(args.tmp)
         with tempfile.NamedTemporaryFile(dir=out.parent,delete=False) as f:
             stage = Path(f.name)

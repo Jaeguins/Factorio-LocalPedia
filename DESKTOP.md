@@ -1,5 +1,17 @@
 # PC 연동과 개발 안내
 
+## 설치본에서 팩 만들기
+
+게임을 닫고 신뢰하는 모드 구성인지 확인한다. Python 소스 실행은 먼저 `python -m pip install -r requirements.txt`로 Pillow를 설치한다. Start-Live.cmd 또는 Windows 실행판을 열고 **설치본에서 팩 만들기 → 추출 시작**을 선택한다. 기본 경로는 Steam 기본 설치 폴더와 %APPDATA%/Factorio/mods다. 다른 경로는 실행 전에 PowerShell에서 다음과 같이 지정한다.
+
+```powershell
+$env:LOCALPEDIA_GAME = 'D:\Games\Factorio'
+$env:LOCALPEDIA_MODS = 'D:\Profiles\Factorio\mods'
+.\Start-Live.cmd
+```
+
+추출기는 임시 복사본에서 Factorio를 실행하고 이미지와 번역을 조합해 검증한다. 기존 팩이 없으면 data/installed.fpack으로 저장하고 새 팩 열기를 제공한다. 이미 있으면 data/LocalPedia-임의값.fpack으로 저장한다. 기존 팩과 DB는 그대로 유지된다. 파일 저장으로 내려받아 웹앱에서 열거나 해당 팩을 --pack 경로로 지정해 실행한다. 추출 중에는 서버를 종료하지 않는다.
+
 ## 다른 PC에서 시작하기
 
 Windows에서 Chrome 또는 Edge를 사용합니다. Start-Live.cmd가 Python 3.11 이상을 찾지 못하면 설치 방법을 안내합니다. Y를 입력하면 [공식 다운로드 페이지](https://www.python.org/downloads/windows/)가 열립니다. 설치 후 창을 닫고 Start-Live.cmd를 다시 실행하세요. 웹 화면과 Drive 복원에는 추가 패키지가 필요 없습니다. CLI 또는 MCP에서 생산량까지 계산하려면 Node.js도 설치합니다.

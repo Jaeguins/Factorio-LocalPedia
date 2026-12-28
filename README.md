@@ -8,9 +8,9 @@ Factorio LocalPedia is an unofficial, offline-first recipe browser and productio
 
 **[LocalPedia 열기 · Open the web app](https://jaeguins.github.io/Factorio-LocalPedia/)**
 
-브라우저에서 **예제로 시작**을 누르면 데이터팩 없이 생산 계산을 해볼 수 있습니다. 실제 게임과 모드의 데이터는 직접 준비한 `.fpack` 파일로 불러옵니다. 파일과 생산구역은 기기별로 저장됩니다. 브라우저 데이터를 지우기 전에 중요한 작업은 JSON으로 백업하세요.
+브라우저에서 **예제로 시작**을 누르면 데이터팩 없이 생산 계산을 해볼 수 있습니다. 실제 게임과 모드의 데이터는 직접 준비한 `.fpack` 파일로 불러옵니다. 기본 저장소는 기기별 브라우저이며 Drive 백업은 직접 선택합니다. 브라우저 데이터를 지우기 전에 중요한 작업은 JSON으로 백업하세요.
 
-Choose **예제로 시작** for the built-in demo or open a personal `.fpack`. The interface is in Korean. Data stays in your browser. Export project JSON before clearing site data. The hosted app has no access to the desktop agent or your PC's database.
+Choose **예제로 시작** for the built-in demo or open a personal `.fpack`. The interface is in Korean. Packs and plans stay in your browser unless you explicitly back up or share them. Export project JSON before clearing site data. The hosted app has no access to the desktop agent or your PC's database.
 
 ## 유지보수 정책 · Maintenance policy
 
@@ -42,7 +42,7 @@ Windows에서는 **Start-PWA.cmd**를 더블클릭해도 됩니다. [로컬 앱]
 | 기본 주소 | [localhost:8770](http://localhost:8770/) | [127.0.0.1:8765](http://127.0.0.1:8765/) |
 | 제작법 탐색, 설비 수, 순환·부산물 계산 | 지원 | 지원 |
 | 작업 저장 | 기기별 IndexedDB | 팩별 로컬 SQLite |
-| 데이터 교환 | 파일 선택, JSON 저장, 지원 기기의 공유 메뉴 | 파일, Google Drive, 팩 이전 |
+| 데이터 교환 | 파일 선택, JSON 저장, 공유, 개인 Drive 백업(설정 시) | 파일, Google Drive, 팩 이전 |
 | 에이전트 편집과 실시간 반영 | 제공하지 않음 | CLI 및 MCP |
 | 서버 종료 후 재실행 | 오프라인 준비 완료 후 가능 | 서버 실행 필요 |
 
@@ -50,7 +50,11 @@ Windows에서는 **Start-PWA.cmd**를 더블클릭해도 됩니다. [로컬 앱]
 
 ## 내 모드팩으로 시작하기
 
-게임이 설치된 Windows PC에서 활성 모드를 확인하고 실행합니다. 현재 프로필을 임시 폴더로 복사하므로 여유 공간이 필요합니다. 기존 파일을 덮어쓰지 않습니다.
+- **웹앱 · 경량 팩** — 첫 화면 또는 내 기기에서 **팩 만들기**를 누르고 `data-raw-dump.json`을 선택합니다. 서버로 올리지 않고 기기에서 직접 변환합니다. 게임 이미지와 번역 파일이 없는 덤프는 내부 ID로 표시합니다.
+- **Windows · 아이콘과 번역 포함** — 소스 실행 시 아래 Pillow 설치 후 Start-Live.cmd를 열고 **설치본에서 팩 만들기 → 추출 시작**을 누릅니다. [설치 경로와 사용법](DESKTOP.md)을 참고하세요.
+- **개인 Drive 백업** — [웹 OAuth 설정](DRIVE.md)이 완료된 환경에서는 계정 선택 후 팩과 생산구역을 각각 백업·복원할 수 있습니다. 운영자 웹 ID가 없으면 파일 저장과 가져오기를 사용합니다.
+
+명령줄에서도 게임이 설치된 Windows PC에서 활성 모드를 확인하고 실행할 수 있습니다. 현재 프로필을 임시 폴더로 복사하므로 여유 공간이 필요합니다. 기존 파일을 덮어쓰지 않습니다.
 
 ```powershell
 python -m pip install -r requirements.txt

@@ -73,4 +73,4 @@ Drive 버튼은 연동 모드에서만 표시한다. Google 데스크톱 OAuth�
 
 PWA 서버는 pwa.py의 정적 파일 목록만 루프백에 제공한다. 서비스 워커는 같은 목록을 콘텐츠 해시 기준으로 캐시한다. 공용 UI는 PC와 동일한 검색 및 계산 소스를 사용하되 브라우저 저장소에 덤프별 구역과 팩을 기록한다. WebKit 호환을 위해 팩을 4 MiB 단위로 나누고 모든 조각을 쓴 뒤 활성 팩을 전환한다. 같은 구역을 다른 탭에서 변경했으면 저장을 중단한다. 브라우저 간 교환에는 명시적인 JSON 파일을 사용한다.
 
-PC용 live.py의 OAuth, CLI, MCP와 SQLite는 별도 실행 경로로 유지한다. PWA 설치, 테스트 범위와 iOS 제약은 PWA.md를 따른다.
+PC용 live.py의 데스크톱 OAuth, CLI, MCP와 SQLite는 별도 실행 경로로 유지한다. PWA는 사용자가 선택할 때만 웹 OAuth 토큰으로 Drive API를 호출한다. 설치본을 직접 실행하는 기능은 PC 전용이며 PWA의 덤프 변환은 별도 Web Worker가 담당한다. PWA 설치, 테스트 범위와 iOS 제약은 PWA.md를 따른다.
