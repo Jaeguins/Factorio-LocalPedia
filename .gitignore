@@ -1,0 +1,15 @@
+data/
+__pycache__/
+.venv/
+FactorioPlanets.html
+.builddeps/
+build/
+/dist/
+client_secret*.json
+*.tgz
+*.sqlite3*
+*.fpack
+.env*
+credentials*.json
+token*.json
+FP-*.json

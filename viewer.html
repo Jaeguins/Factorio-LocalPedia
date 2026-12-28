@@ -1,0 +1,213 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:">
+<title>Factorio Planets · 백과사전</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171717;color:#ededed;font:14px/1.55 "Malgun Gothic",sans-serif;--line:#363636;--accent:#f6f6f6;color-scheme:dark}
+header,.flex,.row,.brand,.tools{display:flex;align-items:center;gap:12px}
+header{height:72px;background:#1b1b1b;border-bottom:1px solid var(--line);padding:0 24px}
+.brand{font:bold 19px Arial;letter-spacing:1px}.logo{color:var(--accent);font-size:32px}small,.muted{color:#aeaeae;font-size:12px}
+#status{margin-left:auto;color:#bcbcbc}
+button,input,select,.open{font:inherit;color:inherit;border:1px solid #424242;background:#292929;border-radius:7px;padding:8px 12px;cursor:pointer}
+button:hover,.open:hover{background:#383838;border-color:#777777}button:disabled{opacity:.45;cursor:default}input:focus{outline:2px solid var(--accent)}
+.layout{display:grid;grid-template-columns:340px 1fr;height:calc(100dvh - 72px)}
+aside{background:#121212;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.filters{padding:18px;border-bottom:1px solid var(--line)}input[type=search]{width:100%;cursor:text;background:#1f1f1f;padding:12px}
+.tools{margin-top:12px;justify-content:space-between}select{flex:1;min-width:0}label{white-space:nowrap}input{accent-color:var(--accent)}
+#list,main{overflow:auto;scrollbar-color:#555555 transparent}#list{padding:7px}
+.row{width:100%;text-align:left;border:1px solid transparent;background:none;padding:9px;min-width:0}
+.row span{flex:1;overflow-wrap:anywhere;min-width:0}.row small{display:block;overflow-wrap:anywhere}
+.row.active{color:var(--accent);background:#323232;border-color:#585858}
+img,.empty{width:36px;height:36px;object-fit:contain;flex:none}.big{width:68px;height:68px}
+main{padding:24px clamp(18px,3.8vw,68px) 60px;background:#171717}
+article,nav{max-width:1150px;margin:auto}nav{display:flex;gap:7px;align-items:center}nav button{padding:5px 12px}
+h1{margin:3px 0;font-size:28px;overflow-wrap:anywhere}h2{font-size:16px;margin:0 0 12px;color:#f4f4f4}
+.hero{margin:24px 0;gap:20px}.hero div{min-width:0;overflow-wrap:anywhere}
+.tag,b{color:var(--accent)}.tag{font-size:12px;font-weight:bold;letter-spacing:1px}
+section{background:#202020;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;min-width:0}
+.grid,.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:6px}
+section .row{background:#292929;border-color:#393939;margin:4px 0}section .row:hover{background:#373737}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.stat b{text-align:right}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#cbcbcb}summary{cursor:pointer}#more{width:100%}
+@media(max-width:920px){.layout{grid-template-columns:280px 1fr}.grid{grid-template-columns:1fr;gap:0}#status{font-size:11px}.brand{font-size:15px}}
+@media(max-width:680px){header{padding:8px;height:auto;flex-wrap:wrap}#status{order:3;width:100%}.layout{display:block;height:auto}aside{height:340px}main{overflow:visible}.open{margin-left:auto}}
+[hidden]{display:none!important}header{flex-wrap:wrap;height:auto;min-height:72px;padding-block:8px}
+#workspace{max-width:1220px;margin:auto}.wrap{flex-wrap:wrap;margin:10px 0}.zonebar{margin-bottom:22px}
+#workspace select,#workspace input{max-width:100%;min-width:0}
+#workspace input[type=number]{width:100px}#workspace select{flex:0 1 auto}
+.planline{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.fields,.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:12px;margin-top:12px;font-size:12px;color:#b9b9b9}
+.fields label:first-child{grid-column:span 2}.fields select,.fields input,.fields b,.fields small,.totals b{display:block;margin-top:4px}
+.fields select{width:100%}.fields b,.totals b{font-size:16px}.totals{margin-bottom:18px}
+.totals div{padding:14px;background:#252525;border-radius:8px}
+.plain{background:none;padding:2px;border:0;color:#eeeeee;text-align:left}
+.warning{background:#303030;color:#fafafa;padding:14px;border-radius:8px}
+table{width:100%;border-collapse:collapse;margin-bottom:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;white-space:nowrap;padding:8px;border-bottom:1px solid var(--line)}
+th{color:#bababa;font-size:12px}td:first-child,th:first-child{text-align:left}.accent{color:var(--accent)}
+@media(max-width:1080px){#status{display:none}}
+button.gold{color:#171717;background:#f2f2f2;border-color:#f2f2f2;font-weight:600}
+button.gold:hover{background:#dcdcdc}.row.active{box-shadow:inset 3px 0 #eee}
+.accent{font-weight:700}.warning{border-left:3px solid #ddd}.warning:before{content:"!  ";font-weight:700}
+dialog{width:min(650px,94vw);max-height:85vh;background:#1c1c1c;color:#eee;border:1px solid #444;border-radius:18px;padding:24px}
+dialog::backdrop{background:#000a}dialog section{margin:10px 0}dialog label{white-space:normal}
+#liveStatus{order:5}#movePack{order:4}.brand{margin-right:14px}
+button:focus-visible,select:focus-visible{outline:2px solid #ccc;outline-offset:2px}
+</style>
+<header><div class="brand"><span class="logo">◉</span> FACTORIO PLANETS</div><button id="bookTab" data-act="book">백과사전</button><button id="plannerTab" data-act="plan">생산구역</button><input type="file" id="planFile" accept=".json" hidden><span id="status">데이터팩 준비 중…</span><label class="open">팩 열기<input id="file" hidden type="file" accept=".fpack"></label></header>
+<div class="layout"><aside><div class="filters">
+<input id="query" type="search" placeholder="이름 또는 ID 검색    /" aria-label="검색">
+<div class="tools"><select id="group" aria-label="종류"><option value="">전체 분류</option></select><label><input type="checkbox" id="hidden"> 숨김 포함</label></div>
+<div class="tools"><small id="count"></small><button id="stars">☆ 즐겨찾기</button></div></div><div id="list"></div></aside>
+<main><div id="workspace" hidden></div><nav><button id="back" aria-label="이전">←</button><button id="next" aria-label="다음">→</button><span class="muted">백과사전</span><button style="margin-left:auto" id="star">☆ 저장</button></nav>
+<article id="detail"><h2>데이터를 불러오고 있습니다…</h2></article></main></div>
+<script type="application/octet-stream" id="packed"><!--PACK--></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const labels={item:'아이템',fluid:'유체',recipe:'제작법',machine:'생산 설비',technology:'기술',planet:'행성',resource:'자원',quality:'품질',beacon:'신호기','mining-drill':'채광기','space-location':'우주 위치','surface-property':'표면 속성','asteroid-collector':'소행성 수집기'}
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const entries=x=>Object.values(x||{})
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'')
+let db,archive,records,links,historyList=[],pos=-1,starOnly=false,favs=new Set(),hits=[],page=0,urls=new Map()
+try{favs=new Set(JSON.parse(localStorage.fpFavorites||'[]'))}catch{}
+function zip(bytes){
+ const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+ const u32=i=>data.getUint32(i,true),u16=i=>data.getUint16(i,true)
+ let end=bytes.length-22
+ if(u32(end)!==0x06054b50)throw Error('팩 형식이 올바르지 않습니다')
+ let i=u32(end+16),idx=new Map(),decoder=new TextDecoder()
+ for(let n=0;n<u16(end+10);n++){
+  if(u32(i)!==0x02014b50)throw Error('잘못된 파일 목록')
+  const len=u16(i+28),path=decoder.decode(bytes.subarray(i+46,i+46+len))
+  idx.set(path,[u32(i+42),u32(i+20),u16(i+10)])
+  i+=46+len+u16(i+30)+u16(i+32)
+ }
+ function read(path){
+  let [p,size,method]=idx.get(path)
+  p+=30+u16(p+26)+u16(p+28)
+  return [new Blob([bytes.subarray(p,p+size)],{type:path.endsWith('.png')?'image/png':'application/json'}),method]
+ }
+ return {json:async path=>{const [b,m]=read(path);return new Response(m?b.stream().pipeThrough(new DecompressionStream('deflate-raw')):b).json()},icon:id=>read('icons/'+id+'.png')[0]}
+}
+function icon(r,big=false){
+ if(!r.icon)return '<span class="empty"></span>'
+ if(!urls.has(r.icon))urls.set(r.icon,URL.createObjectURL(archive.icon(r.icon)))
+ return '<img alt="" class="'+(big?'big':'')+'" src="'+urls.get(r.icon)+'">'
+}
+const key=(g,n)=>g+':'+n
+const title=r=>r.ko||r.en||r.name
+const get=k=>db[k.split(':')[0]][k.slice(k.indexOf(':')+1)]
+const visible=r=>$('hidden').checked||!r.hidden
+function row(k,amount='',list=false){
+ const r=get(k)
+ if(!r)return esc(k)
+ return '<button class="row '+(list&&k===historyList[pos]?'active':'')+'" data-key="'+esc(k)+'">'+icon(r)+'<span>'+esc(title(r))+'<small>'+esc(list?labels[k.split(':')[0]]+' · ':'')+esc(r.name)+'</small></span><b>'+esc(amount)+'</b></button>'
+}
+function search(){
+ const q=norm($('query').value),g=$('group').value
+ hits=records.filter(x=>(!g||x.g===g)&&(!starOnly||favs.has(x.k))&&visible(x.r)&&(!q||x.words.some(w=>w.includes(q))))
+ if(q){
+  const rank=x=>x.words.includes(q)?0:x.words.some(w=>w.startsWith(q))?1:2
+  hits.sort((a,b)=>rank(a)-rank(b))
+ }
+ $('count').textContent=hits.length.toLocaleString()+'개 항목'
+ $('list').innerHTML=hits.length?'':'<p>검색 결과가 없습니다.</p>'
+ $('list').scrollTop=0;page=0;more()
+}
+function more(){
+ $('more')?.remove()
+ $('list').insertAdjacentHTML('beforeend',hits.slice(page,page+60).map(x=>row(x.k,'',true)).join(''))
+ page+=60
+ if(page<hits.length)$('list').insertAdjacentHTML('beforeend','<button id="more">더 보기</button>')
+}
+const panel=(h,s)=>'<section><h2>'+esc(h)+'</h2>'+s+'</section>'
+const stat=(n,v)=>'<div class="stat"><span>'+esc(n)+'</span><b>'+esc(v)+'</b></div>'
+const cards=(name,keys)=>{let ks=keys.filter(k=>get(k)&&visible(get(k)));return panel(name+' · '+ks.length,ks.length?'<div class="cards">'+ks.map(k=>row(k)).join('')+'</div>':'<small>표시할 항목 없음</small>')}
+const categories=r=>r.categories||[r.category||'crafting']
+function part(t){
+ const amount=t.amount??(t.amount_min+'–'+t.amount_max)
+ return row(key(t.type||'item',t.name),'× '+amount+(t.probability!=null&&t.probability!==1?' · '+Number((t.probability*100).toFixed(3))+'%':'')+(t.temperature!=null?' · '+t.temperature+'°C':''))
+}
+function show(){
+ const k=historyList[pos],g=k.split(':')[0],r=get(k),n=r.name
+ $('back').disabled=pos<=0;$('next').disabled=pos>=historyList.length-1
+ $('star').textContent=favs.has(k)?'★ 저장됨':'☆ 저장'
+ let html='<div class="flex hero">'+icon(r,true)+'<div><div class="tag">'+labels[g]+(r.hidden?' · 숨김':'')+'</div><h1>'+esc(title(r))+'</h1><div class="muted">'+esc([r.en!==title(r)?r.en:'',n].filter(Boolean).join(' · '))+'</div></div></div>'
+ const linked=(name,dir)=>cards(name,[...(links.get(dir+k)||[])])
+ if(g==='recipe'){
+  html+='<div class="flex wrap">'+act('add|'+r.name,'＋ 생산구역에 추가','gold')+'<small>'+esc(plan().name)+'</small></div>'
+  html+='<div class="grid">'+panel('재료',entries(r.ingredients).map(part).join('')||'없음')+panel('생산물',entries(r.results).map(part).join('')||'없음')+'</div>'
+  html+=panel('제작 조건',stat('기본 시간',(r.energy_required??0.5)+'초')+stat('분류',categories(r).join(', '))+stat('생산성 허용',r.allow_productivity?'예':'아니요')+entries(r.surface_conditions).map(c=>stat(c.property,(c.min??'−∞')+' ~ '+(c.max??'∞'))).join(''))
+  html+=cards('제작 분류가 맞는 설비',entries(db.machine).filter(m=>categories(r).some(c=>m.crafting_categories?.includes(c))).map(m=>'machine:'+m.name))
+  html+=linked('해금 기술','unlock')
+ }else if(g==='item'||g==='fluid'){
+  let props=(r.stack_size?stat('묶음 크기',r.stack_size):'')+(r.spoil_ticks?stat('부패 시간',r.spoil_ticks/60+'초'):'')+(r.spoil_result?row('item:'+r.spoil_result):'')+(r.place_result&&db.machine[r.place_result]?row('machine:'+r.place_result):'')
+  if(props)html+=panel('속성',props)
+  html+=linked('생산 제작법','out')+linked('소비 제작법','in')
+ }else if(g==='machine'){
+  html+=panel('설비 정보',stat('제작 속도',r.crafting_speed)+stat('모듈 슬롯',r.module_slots??0))
+  html+=cards('분류가 일치하는 제작법',entries(db.recipe).filter(t=>categories(t).some(c=>r.crafting_categories?.includes(c))).map(t=>'recipe:'+t.name))
+ }else if(g==='technology'){
+  html+=cards('선행 기술',entries(r.prerequisites).map(t=>'technology:'+t))+cards('해금 제작법',entries(r.effects).map(t=>'recipe:'+t.recipe))
+ }else if(g==='planet')html+=panel('행성 환경',Object.entries(r.surface_properties||{}).map(([n,v])=>stat(n,v)).join(''))
+ $('detail').innerHTML=html+'<details '+(['recipe','item','fluid','planet','technology','machine'].includes(g)?'':'open')+'><summary>상세 데이터</summary><pre>'+esc(JSON.stringify(r,null,2))+'</pre></details>'
+ document.querySelector('main').scrollTop=0
+ document.querySelectorAll('#list [data-key]').forEach(el=>el.classList.toggle('active',el.dataset.key===k))
+ if(innerWidth<=680)document.querySelector('main').scrollIntoView()
+}
+function visit(k){if(k!==historyList[pos])historyList.splice(++pos,Infinity,k);show()}
+async function load(bytes,name){
+ const z=zip(bytes),meta=await z.json('manifest.json')
+ if(meta.schema!==1)throw Error('지원하지 않는 팩 버전')
+ const data=await z.json('catalog.json')
+ for(const u of urls.values())URL.revokeObjectURL(u)
+ urls.clear();db=data;archive=z;links=new Map();records=[];historyList=[];pos=-1
+ function add(a,b){if(!links.has(a))links.set(a,new Set());links.get(a).add(b)}
+ for(const r of entries(db.recipe)){
+  for(const [field,dir] of [['ingredients','in'],['results','out']])for(const t of entries(r[field]))add(dir+key(t.type||'item',t.name),'recipe:'+r.name)
+ }
+ for(const t of entries(db.technology))for(const e of entries(t.effects))add('unlockrecipe:'+e.recipe,'technology:'+t.name)
+ $('group').length=1
+ for(const g of Object.keys(labels))if(db[g]){
+  $('group').add(new Option(labels[g],g))
+  for(const r of entries(db[g]))records.push({g,r,k:key(g,r.name),words:[r.name,r.ko,r.en].filter(Boolean).map(norm)})
+ }
+ $('status').textContent=(meta.profile?.game_version||name)+'  ·  제작법 '+meta.counts.recipe.toLocaleString()+'개'
+ $('query').value='';starOnly=false;$('stars').classList.remove('gold')
+ if(liveMode)await liveInit(meta);else initPlan(meta);search();visit(db.recipe['electronic-circuit']?'recipe:electronic-circuit':records[0].k)
+}
+function error(e){$('status').textContent='열기 실패 · '+e.message;console.error(e)}
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)try{await load(new Uint8Array(await f.arrayBuffer()),f.name)}catch(ex){error(ex)}e.target.value=''}
+document.onclick=e=>{
+ if(!db)return
+ const k=e.target.closest('[data-key]')?.dataset.key
+ if(k){if(planning)switchPage(false);visit(k)}
+ else if(e.target.id==='more')more()
+ else if(e.target.id==='back'){pos--;show()}
+ else if(e.target.id==='next'){pos++;show()}
+ else if(e.target.id==='star'){
+  const k=historyList[pos];if(favs.has(k))favs.delete(k);else favs.add(k)
+  try{localStorage.fpFavorites=JSON.stringify([...favs])}catch{}
+  show();if(starOnly)search()
+ }else if(e.target.id==='stars'){starOnly=!starOnly;e.target.classList.toggle('gold',starOnly);search()}
+}
+$('query').oninput=$('group').onchange=()=>{if(db)search()}
+$('hidden').onchange=()=>{if(db){search();show()}}
+document.onkeydown=e=>{if(!db||e.target.closest('#workspace'))return;if(e.key==='/'&&e.target!==$('query')){e.preventDefault();$('query').focus()}if(e.key==='Enter'&&e.target===$('query')&&hits.length){switchPage(false);visit(hits[0].k)}}
+async function start(){
+ if(liveMode){const response=await fetch("/pack");if(response.status===204)return firstLaunch();await load(new Uint8Array(await response.arrayBuffer()),"연동 팩");switchPage(true);return}
+ const tag=$('packed'),s=tag.textContent;tag.remove()
+ if(!s||s.startsWith("<")){$('status').textContent='팩 열기로 .fpack 파일을 선택하세요';$('detail').innerHTML='';return}
+ const bytes=new Uint8Array(s.length*3/4-(s.endsWith('==')?2:s.endsWith('=')?1:0))
+ for(let i=0;i<s.length;i+=1048576){
+  const part=atob(s.slice(i,i+1048576))
+  for(let j=0;j<part.length;j++)bytes[i*3/4+j]=part.charCodeAt(j)
+ }
+ await load(bytes,'내장 팩')
+}
+/*DISTRICT*/
+start().catch(error)
+</script></html>
+
