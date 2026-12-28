@@ -55,6 +55,10 @@ def assets():
     for f in ('app.webmanifest','icon-180.png','icon-192.png','icon-512.png'):
         files[f]=(WEB/f).read_bytes()
     files['pack-worker.js']=(WEB/'pack-worker.js').read_text(encoding='utf8').replace('__CATALOG_FIELDS__',' '.join(sorted(FIELDS))).encode()
+    script=(WEB/'localpedia-export.cmd').read_bytes().replace(b'\r\n',b'\n')
+    files['localpedia-export.cmd']=script.replace(b'\n',b'\r\n')
+    for f in ('about.html','privacy.html','terms.html'):
+        files[f]=(WEB/f).read_bytes()
     files['LICENSE.txt']=(root/'LICENSE').read_bytes()
     files['NOTICE.txt']=(root/'THIRD_PARTY.md').read_bytes()
     worker=(WEB/'sw.js').read_text(encoding='utf8').replace('__FILES__',json.dumps(list(files)))

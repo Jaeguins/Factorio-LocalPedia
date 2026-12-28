@@ -231,7 +231,7 @@ async function startPWA(){
  <div class="flex wrap"><button id="pickMore" class="gold">팩 가져오기</button><button id="install" hidden>앱 설치</button></div>
  <div id="packs"></div><p>Android는 Chrome 메뉴의 앱 설치, iPhone은 Safari 공유 메뉴의 홈 화면에 추가를 사용하세요. 설치한 앱에서 팩을 열어 주세요.</p>
  <small>브라우저 데이터 삭제 시 작업이 사라질 수 있습니다. 중요한 구역은 JSON으로 백업하세요.</small>
- <p><a href="LICENSE.txt">MIT</a> · <a href="NOTICE.txt">출처 및 라이선스</a></p></dialog>`)
+ <p><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">서비스 약관</a> · <a href="LICENSE.txt">MIT</a> · <a href="NOTICE.txt">출처 및 라이선스</a></p></dialog>`)
  installCloud()
  installBuilder()
  $('mobileSearch').onclick=()=>{mobilePage('search');$('query').focus()}
@@ -266,43 +266,55 @@ function installBuilder(){
  $('pick').insertAdjacentHTML('afterend','<button id="firstMake">팩 만들기</button>')
  document.body.insertAdjacentHTML('beforeend',`<dialog id="builder">
  <div class="flex"><h2>데이터팩 만들기</h2><button id="closeBuilder" style="margin-left:auto">닫기</button></div>
- <p>게임에서 만든 <b>data-raw-dump.json</b>을 선택하세요. 브라우저가 이 기기에서만 제작법과 설비 정보를 추출합니다.</p>
- <button class="gold" id="chooseDump">덤프 JSON 선택</button><input type="file" id="dumpFile" hidden>
- <p id="buildProgress" role="status"></p><div class="flex wrap" id="buildActions"></div>
- <section><h2>아이콘과 번역이 필요하다면</h2>
- <p>덤프만 변환한 경량 팩에는 원본 게임 아이콘과 번역이 없습니다. Windows에서 PC 연동 앱을 실행한 다음 ‘설치본에서 팩 만들기’를 사용하세요.</p>
- <a href="https://github.com/Jaeguins/Factorio-LocalPedia/blob/main/DESKTOP.md" target="_blank" rel="noopener">PC 사용 안내 ↗</a></section>
+ <section><h2>아이콘과 번역 포함 · Windows PC</h2>
+ <ol><li>Factorio를 종료하고 <a href="localpedia-export.cmd" download>추출 스크립트</a>를 내려받아 실행합니다. Windows 경고가 뜨면 추가 정보 → 실행을 누르세요.</li>
+ <li>끝나면 아래 버튼에서 <b>LocalPedia-export\\result</b> 폴더(사용자 폴더 안)를 선택합니다.</li></ol>
+ <button class="gold" id="chooseFolderDump">추출 폴더 선택</button><input type="file" id="dumpFolder" webkitdirectory hidden>
+ <p><small>브라우저가 파일 업로드를 확인해도 파일은 이 기기 밖으로 전송되지 않습니다.</small></p></section>
+ <section><h2>덤프 JSON만 있다면</h2>
+ <p>아이콘과 번역 없이 내부 ID로 표시하는 경량 팩을 만듭니다.</p>
+ <button id="chooseDump">덤프 JSON 선택</button><input type="file" id="dumpFile" hidden>
  <details><summary>덤프 파일은 어디에 있나요?</summary>
- <p>Windows에서 원하는 모드를 활성화하고 게임을 닫은 뒤 Factorio 설치 폴더에서 PowerShell을 열어 다음 명령을 실행하세요.</p>
+ <p>게임을 닫은 뒤 Factorio 설치 폴더에서 PowerShell을 열어 다음 명령을 실행하세요.</p>
  <pre>.\\bin\\x64\\factorio.exe --dump-data</pre>
- <p>Steam 기본 설정에서는 %APPDATA%\\Factorio\\script-output 폴더에 생성됩니다. 큰 덤프는 PC에서 변환하는 것을 권장합니다.</p></details></dialog>`)
+ <p>%APPDATA%\\Factorio\\script-output 폴더에 생성됩니다.</p></details></section>
+ <p id="buildProgress" role="status"></p><div class="flex wrap" id="buildActions"></div></dialog>`)
  const dialog=$('builder'),status=$('buildProgress'),actions=$('buildActions')
  let worker
  $('firstMake').onclick=$('makePack').onclick=()=>{$('library').close();dialog.showModal()}
  $('chooseDump').onclick=()=>$('dumpFile').click()
+ $('chooseFolderDump').onclick=()=>$('dumpFolder').click()
+ const busy=on=>{$('chooseDump').disabled=$('chooseFolderDump').disabled=on}
  function end(){
   worker?.terminate();worker=null
-  $('chooseDump').disabled=false
+  busy(false)
  }
  dialog.onclose=()=>{end();status.textContent='';actions.replaceChildren()}
  $('closeBuilder').onclick=()=>dialog.close()
- $('dumpFile').onchange=e=>{
-  const file=e.target.files[0];e.target.value=''
-  if(!file)return
+ function start(input){
   end();actions.replaceChildren();status.textContent='파일을 확인하는 중…'
   worker=new Worker('./pack-worker.js')
-  $('chooseDump').disabled=true
+  busy(true)
   worker.onerror=()=>{end();status.textContent='변환에 실패했습니다. 브라우저와 기기 메모리를 확인하세요.'}
   worker.onmessage=({data})=>{
    if(data.progress){status.textContent=data.progress;return}
    end()
    if(data.error){status.textContent=data.error;return}
-   const {blob,name,count}=data
-   status.textContent='완료 · 제작법 '+count.toLocaleString()+'개 · '+(blob.size/1048576).toFixed(2)+' MiB'
+   const {blob,name,count,icons}=data
+   status.textContent='완료 · 제작법 '+count.toLocaleString()+'개 · 아이콘 '+icons.toLocaleString()+'개 · '+(blob.size/1048576).toFixed(2)+' MiB'
    actions.innerHTML='<button id="openBuilt">이 팩 열기</button><button id="downloadBuilt">.fpack 저장</button>'
    $('downloadBuilt').onclick=()=>downloadBlob(blob,name)
    $('openBuilt').onclick=()=>{dialog.close();openDevice(blob,name)}
   }
-  worker.postMessage(file)
+  worker.postMessage(input)
+ }
+ $('dumpFile').onchange=e=>{
+  const file=e.target.files[0];e.target.value=''
+  if(file)start(file)
+ }
+ $('dumpFolder').onchange=e=>{
+  // webkitRelativePath does not survive postMessage, so send it alongside.
+  const files=Array.from(e.target.files,file=>({path:file.webkitRelativePath,file}));e.target.value=''
+  if(files.length)start(files)
  }
 }

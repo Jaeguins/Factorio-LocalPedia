@@ -15,6 +15,8 @@ class WebPackage(unittest.TestCase):
         files = pwa.assets()
         self.assertEqual(set(files), {'index.html', 'app.webmanifest', 'icon-180.png',
                          'icon-192.png', 'icon-512.png', 'demo.fpack', 'sw.js', 'pack-worker.js',
+                         'localpedia-export.cmd',
+                         'about.html', 'privacy.html', 'terms.html',
                          'LICENSE.txt', 'NOTICE.txt'})
         self.assertEqual(files, pwa.assets())
         manifest = json.loads(files['app.webmanifest'])
