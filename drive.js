@@ -3,9 +3,10 @@ function installDrive(setup=false){
  $('movePack').insertAdjacentHTML('afterend','<button id="driveBtn">Drive</button>')
  document.body.insertAdjacentHTML('beforeend',`<dialog id="driveBox">
  <div class="flex"><h2>Google Drive</h2><button id="driveClose" style="margin-left:auto">닫기</button></div>
+ <small>수동 동기화 · 편집 내용은 기기에만 저장됩니다. 다른 기기의 백업을 확인하려면 목록 새로고침을 누르세요.</small>
  <p id="driveMsg" role="status"></p>
  <div class="flex wrap"><button id="driveLogin">Google 계정 연결</button><input id="clientConfig" hidden type="file" accept=".json">
- <button id="driveLocal">동기화 폴더 선택</button><button id="driveRefresh">새로고침</button></div>
+ <button id="driveLocal">동기화 폴더 선택</button><button id="driveRefresh">목록 새로고침</button></div>
  <div id="driveInfo"></div>
  <details><summary>연결 방법</summary>
  <p>계정 연결은 Google Cloud에서 Drive API를 활성화하고 발급받은 데스크톱 앱 OAuth JSON이 필요합니다. 파일을 선택하고 새 탭에서 로그인한 뒤 새로고침하세요. 인증 정보는 로컬 서버 메모리에만 유지됩니다.</p>
@@ -38,7 +39,7 @@ function installDrive(setup=false){
   return {files:files.sort((a,b)=>b.name.localeCompare(a.name)),folder:local.name}
  }
  async function refresh(value){
-  state=local?await localList():value||await api('status')
+  state=value??(local?await localList():await api('status'))
   let html=''
   if(local)html='<p>로컬 폴더 · '+esc(local.name)+'</p>'
   else if(state.email)html='<p>'+esc(state.email)+'</p><div class="flex wrap"><select id="cloudFolder"><option value="">전용 폴더 선택</option>'+
@@ -58,7 +59,7 @@ function installDrive(setup=false){
    info.querySelectorAll('[data-download]').forEach(b=>b.textContent='이 팩으로 시작')
   }
   if($('cloudFolder'))$('cloudFolder').onchange=e=>run(async()=>{if(e.target.value)await refresh(await api('select',{folder:e.target.value}))})
-  return state.folder?'파일 '+state.files.length+'개':state.email?'전용 폴더를 선택하거나 새로 만드세요.':'계정을 연결하거나 로컬 동기화 폴더를 선택하세요.'
+  return state.folder?'파일 '+state.files.length+'개':state.email?'전용 폴더를 선택하거나 새로 만드세요.':'계정을 연결하거나 목록 새로고침 또는 동기화 폴더 선택을 누르세요.'
  }
  async function write(dir,name,blob){
   const handle=await dir.getFileHandle(name,{create:true})
@@ -85,7 +86,7 @@ function installDrive(setup=false){
   }else await refresh(await api('upload',{kind,revision}))
   return '새 백업을 저장했습니다.'
  }
- $('driveBtn').onclick=()=>{box.showModal();run(()=>refresh())}
+ $('driveBtn').onclick=()=>{box.showModal();run(()=>refresh(state))}
  $('driveClose').onclick=()=>box.close()
  $('driveRefresh').onclick=()=>run(()=>refresh())
  $('driveLocal').onclick=()=>run(async()=>{
@@ -100,7 +101,7 @@ function installDrive(setup=false){
   const client=JSON.parse(await f.text()).installed
   if(!client)throw Error('데스크톱 앱 OAuth JSON을 선택하세요.')
   const result=await api('login',{client:{client_id:client.client_id,client_secret:client.client_secret}})
-  local=null;info.innerHTML=''
+  local=null;state={};info.innerHTML=''
   const link=document.createElement('a')
   link.href=result.url;link.target='_blank';link.rel='noopener noreferrer'
   link.textContent='Google 로그인 열기 ↗'
@@ -115,7 +116,7 @@ function installDrive(setup=false){
    if(name)return refresh(await api('create',{name}))
   }
   if(el.id==='driveDisconnect'){
-   local=null;await api('disconnect');return refresh()
+   local=null;await api('disconnect');return refresh({})
   }
   if(el.id==='saveCloudPack')return backup('pack')
   if(el.id==='saveCloudZones')return backup('project')
