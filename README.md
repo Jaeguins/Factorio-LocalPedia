@@ -4,7 +4,21 @@
 
 Factorio LocalPedia is an unofficial, offline-first recipe browser and production planner for personal Factorio mod packs. The browser app runs without a game installation. The optional desktop companion provides export, CLI and MCP tools.
 
-## 1분 체험
+## 바로 사용하기 · Try it
+
+**[LocalPedia 열기 · Open the web app](https://jaeguins.github.io/Factorio-LocalPedia/)**
+
+브라우저에서 **예제로 시작**을 누르면 데이터팩 없이 생산 계산을 해볼 수 있습니다. 실제 게임과 모드의 데이터는 직접 준비한 `.fpack` 파일로 불러옵니다. 파일과 생산구역은 기기별로 저장됩니다. 브라우저 데이터를 지우기 전에 중요한 작업은 JSON으로 백업하세요.
+
+Choose **예제로 시작** for the built-in demo or open a personal `.fpack`. The interface is in Korean. Data stays in your browser. Export project JSON before clearing site data. The hosted app has no access to the desktop agent or your PC's database.
+
+## 유지보수 정책 · Maintenance policy
+
+개인 용도로 만든 도구이며, 제가 필요할 때만 업데이트합니다. 버그 수정, 기능 요청, 기술 지원이나 새 버전과의 호환성을 보장하지 않습니다. 이슈와 풀 리퀘스트는 받지 않습니다. 필요한 변경은 MIT 라이선스에 따라 포크에서 자유롭게 진행해 주세요. 소프트웨어는 보증 없이 제공됩니다.
+
+This is a personal project. I update it when I need a change. I do not accept issues or pull requests, and I make no commitments to fix bugs, add features, provide support, or maintain compatibility. Feel free to fork the project under the MIT license. The software is provided as is, without warranty.
+
+## 로컬에서 실행하기
 
 Python 3.11 이상으로 아래 명령을 실행합니다. PWA에는 외부 패키지나 게임 설치가 필요하지 않습니다.
 
@@ -51,4 +65,4 @@ PWA의 **내 기기 → 팩 가져오기**에서 .fpack을 선택합니다. PC�
 
 원본 프로젝트 코드는 [MIT](LICENSE)입니다. 포함된 솔버에는 [별도 조건](THIRD_PARTY.md)이 적용됩니다. Factorio는 Wube Software의 게임이며 이 프로젝트는 비공식 도구입니다. 게임과 모드의 그래픽, 번역, 덤프와 사용자 백업은 이 프로젝트의 MIT 적용 대상에서 제외됩니다. [Factorio 이용 조건](https://factorio.com/terms-of-service) 및 개별 모드의 라이선스를 확인하세요.
 
-현재 공개 호스팅 주소와 공식 앱스토어 배포본은 없습니다. [기여 및 공개 전 점검](CONTRIBUTING.md)을 참고하세요.
+[포크 개발 및 테스트 안내](CONTRIBUTING.md) · [모바일 설치 안내](PWA.md)

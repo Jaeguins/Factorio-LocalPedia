@@ -1,0 +1,47 @@
+name: Test and publish LocalPedia
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Jaeguins/Factorio-LocalPedia' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify catalog, solver, and static app boundary
+        run: |
+          python3 -m unittest -v
+          node check_matrix.cjs
+          node --check web/app.js
+          python3 pwa.py --build
+          node --check build/pwa/sw.js
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/pwa
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the static PWA
+        id: publish
+        uses: actions/deploy-pages@v4
