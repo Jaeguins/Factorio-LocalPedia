@@ -65,6 +65,7 @@ button:focus-visible,select:focus-visible{outline:2px solid #ccc;outline-offset:
 <script type="application/octet-stream" id="packed"><!--PACK--></script>
 <script>
 'use strict'
+const pwaMode=false
 const $=id=>document.getElementById(id)
 const labels={item:'아이템',fluid:'유체',recipe:'제작법',machine:'생산 설비',technology:'기술',planet:'행성',resource:'자원',quality:'품질',beacon:'신호기','mining-drill':'채광기','space-location':'우주 위치','surface-property':'표면 속성','asteroid-collector':'소행성 수집기'}
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -93,7 +94,11 @@ function zip(bytes){
 }
 function icon(r,big=false){
  if(!r.icon)return '<span class="empty"></span>'
- if(!urls.has(r.icon))urls.set(r.icon,URL.createObjectURL(archive.icon(r.icon)))
+ if(!urls.has(r.icon)){
+  const blob=archive.icon(r.icon)
+  if(!blob)return '<span class="empty"></span>'
+  urls.set(r.icon,URL.createObjectURL(blob))
+ }
  return '<img alt="" class="'+(big?'big':'')+'" src="'+urls.get(r.icon)+'">'
 }
 const key=(g,n)=>g+':'+n
@@ -155,13 +160,15 @@ function show(){
  $('detail').innerHTML=html+'<details '+(['recipe','item','fluid','planet','technology','machine'].includes(g)?'':'open')+'><summary>상세 데이터</summary><pre>'+esc(JSON.stringify(r,null,2))+'</pre></details>'
  document.querySelector('main').scrollTop=0
  document.querySelectorAll('#list [data-key]').forEach(el=>el.classList.toggle('active',el.dataset.key===k))
- if(innerWidth<=680)document.querySelector('main').scrollIntoView()
+ if(pwaMode)mobilePage('book')
+ else if(innerWidth<=680)document.querySelector('main').scrollIntoView()
 }
 function visit(k){if(k!==historyList[pos])historyList.splice(++pos,Infinity,k);show()}
 async function load(bytes,name){
- const z=zip(bytes),meta=await z.json('manifest.json')
+ const z=pwaMode?await openPack(bytes):zip(bytes),meta=await z.json('manifest.json')
  if(meta.schema!==1)throw Error('지원하지 않는 팩 버전')
  const data=await z.json('catalog.json')
+ if(pwaMode)await preparePack(meta,data,bytes,name)
  for(const u of urls.values())URL.revokeObjectURL(u)
  urls.clear();db=data;archive=z;links=new Map();records=[];historyList=[];pos=-1
  function add(a,b){if(!links.has(a))links.set(a,new Set());links.get(a).add(b)}
@@ -195,8 +202,9 @@ document.onclick=e=>{
 }
 $('query').oninput=$('group').onchange=()=>{if(db)search()}
 $('hidden').onchange=()=>{if(db){search();show()}}
-document.onkeydown=e=>{if(!db||e.target.closest('#workspace'))return;if(e.key==='/'&&e.target!==$('query')){e.preventDefault();$('query').focus()}if(e.key==='Enter'&&e.target===$('query')&&hits.length){switchPage(false);visit(hits[0].k)}}
+document.onkeydown=e=>{if(!db||e.target.closest('#workspace,dialog'))return;if(e.key==='/'&&e.target!==$('query')){e.preventDefault();if(pwaMode)mobilePage('search');$('query').focus()}if(e.key==='Enter'&&e.target===$('query')&&hits.length){switchPage(false);visit(hits[0].k)}}
 async function start(){
+ if(pwaMode)return startPWA()
  if(liveMode){const response=await fetch("/pack");if(response.status===204)return firstLaunch();await load(new Uint8Array(await response.arrayBuffer()),"연동 팩");switchPage(true);return}
  const tag=$('packed'),s=tag.textContent;tag.remove()
  if(!s||s.startsWith("<")){$('status').textContent='팩 열기로 .fpack 파일을 선택하세요';$('detail').innerHTML='';return}

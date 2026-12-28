@@ -2,6 +2,8 @@
 setlocal
 cd /d "%~dp0"
 chcp 65001 >nul
+set "entry=live.py"
+if /i "%~1"=="pwa" set "entry=pwa.py"
 
 rem Skip the Windows Store shortcut when Python is not installed.
 for /f "delims=" %%P in ('where.exe python.exe 2^>nul ^| findstr.exe /i /v /e /l /c:"WindowsApps\python.exe"') do (
@@ -27,16 +29,16 @@ choice /c YN /m "공식 다운로드 페이지를 열까요?"
 if errorlevel 2 goto done
 if errorlevel 1 start "" "https://www.python.org/downloads/windows/"
 :done
-echo 설치 후 이 창을 닫고 Start-Live.cmd를 다시 실행하세요.
+echo 설치 후 이 창을 닫고 실행 파일을 다시 실행하세요.
 pause
 exit /b 1
 
 :launcher
-py -3 live.py
+py -3 "%entry%"
 goto finish
 
 :python
-"%runtime%" live.py
+"%runtime%" "%entry%"
 
 :finish
 if not errorlevel 1 exit /b 0

@@ -19,9 +19,8 @@ subprocess.run([*args,str(here/'app.py')],check=True)
 release=here/'build/stage/FactorioPlanets'
 out=release
 (out/'data').mkdir(exist_ok=True)
-for f in ['installed.fpack','multiplanet.fpack']:
-    if (here/'data'/f).is_file():
-        shutil.copyfile(here/'data'/f,out/'data'/f)
+for name in ('LICENSE','THIRD_PARTY.md'):
+    shutil.copyfile(here/name,out/name)
 shutil.copyfile(next((here/'.builddeps').glob('quickjs_ng*/licenses/LICENSE')),out/'QuickJS-LICENSE.txt')
 shutil.copyfile(Path(sys.base_prefix)/'LICENSE.txt',out/'Python-LICENSE.txt')
 shutil.copyfile('PORTABLE.md',out/'README.md')

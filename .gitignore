@@ -13,3 +13,11 @@ client_secret*.json
 credentials*.json
 token*.json
 FP-*.json
+node_modules/
+*.pem
+*.pfx
+*.key
+*.sqlite*
+*.db
+*project.json
+*.log

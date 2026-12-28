@@ -4,7 +4,7 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parent
 exe=root/'dist/FactorioPlanets/FactorioPlanets.exe'
-old=exe.parent/'data/multiplanet.fpack'
+old=root/'data/multiplanet.fpack'
 env=dict(os.environ,PATH=os.environ['SystemRoot']+'\\System32',PYTHONPATH='',PYTHONHOME='')
 with tempfile.TemporaryDirectory(dir=root/'data') as folder:
     store=Path(folder)/'isolated.sqlite3'
@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory(dir=root/'data') as folder:
         assert tool('replace_zone',index=1,revision=1,dump=digest,zone=z)['revision']==2
         assert tool('solve',index=1)['answer']['counts'][1]==32
         print('MCP PASS',flush=True)
-        gui=start([],'--port','0','--no-browser')
+        gui=start([],'--pack',root/'data/installed.fpack','--port','0','--no-browser')
         try:
             url=gui.stdout.readline().decode().split()[0]
             def fetch(route,data=None):
