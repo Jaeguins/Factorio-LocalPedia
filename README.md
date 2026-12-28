@@ -4,7 +4,7 @@
 
 ## 다른 PC에서 시작하기
 
-Windows에 Python 3.11 이상과 Chrome 또는 Edge를 준비합니다. 웹 화면과 Drive 복원에는 추가 패키지가 필요 없습니다. CLI 또는 MCP에서 생산량까지 계산하려면 Node.js도 설치합니다.
+Windows에서 Chrome 또는 Edge를 사용합니다. Start-Live.cmd가 Python 3.11 이상을 찾지 못하면 설치 방법을 안내합니다. Y를 입력하면 [공식 다운로드 페이지](https://www.python.org/downloads/windows/)가 열립니다. 설치 후 창을 닫고 Start-Live.cmd를 다시 실행하세요. 웹 화면과 Drive 복원에는 추가 패키지가 필요 없습니다. CLI 또는 MCP에서 생산량까지 계산하려면 Node.js도 설치합니다.
 
 ```powershell
 git clone https://github.com/Jaeguins/Factorio-LocalPedia.git
