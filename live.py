@@ -2,6 +2,7 @@
 import argparse
 import os
 import tempfile
+from pathlib import Path
 import threading
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, urlsplit
@@ -108,7 +109,10 @@ class Handler(BaseHTTPRequestHandler):
                         sum(i.file_size for i in z.infolist())>1024**3 or z.testzip()):
                     raise ValueError('잘못된 팩 파일')
             store=Store(path,http.dbpath)
-            os.link(path,http.pack)
+            if os.name=='nt':
+                path.rename(http.pack)
+            else:
+                os.link(path,http.pack)
             http.store=store
             self.reply(200,dict(ok=True))
         finally:
@@ -185,3 +189,4 @@ def main():
 
 if __name__=='__main__':
     main()
+
